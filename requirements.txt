@@ -1,0 +1,25 @@
+# ──────────────────────────────────────────────
+# Voice AI Agent + Web UI — Dependencies
+# Install: pip install -r requirements.txt
+# ──────────────────────────────────────────────
+
+# Audio I/O — uses prebuilt wheels, no C++ compiler needed
+sounddevice>=0.4.7
+
+# Local Speech-to-Text
+faster-whisper>=1.0.3
+
+# LLM
+openai>=1.30.0
+
+# WebSockets (ElevenLabs TTS + UI bridge)
+websockets>=12.0
+
+# Web server (serves the UI)
+aiohttp>=3.9.0
+
+# Numerics
+numpy>=1.26.0
+
+# .env file loading
+python-dotenv>=1.0.0

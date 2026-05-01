@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ميار — AI Instructor</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b0f;--card:#0f1318;--card2:#161c24;
+  --green:#22c55e;--red:#ef4444;--purple:#8b5cf6;--yellow:#f59e0b;--blue:#60a5fa;
+  --text:#e8edf3;--muted:#4a5568;--border:rgba(255,255,255,0.06);
+  --accent:#d4a574;
+}
+html,body{
+  height:100%;background:var(--bg);
+  font-family:'Tajawal',sans-serif;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.phone{
+  width:370px;height:800px;border-radius:50px;
+  background:var(--card);
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.07),0 60px 140px rgba(0,0,0,0.95),0 0 0 8px #0c1016;
+  display:flex;flex-direction:column;overflow:hidden;position:relative;
+}
+.notch{
+  width:120px;height:34px;background:#000;
+  border-radius:0 0 20px 20px;margin:0 auto;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.notch-cam{width:10px;height:10px;border-radius:50%;background:#1a1a1a;border:1px solid #222}
+.notch-mic{width:44px;height:6px;border-radius:3px;background:#1a1a1a}
+.hidden{display:none!important}
+.ws-dot{
+  position:absolute;top:14px;right:20px;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--muted);transition:background .4s;
+}
+.ws-dot.ok{background:var(--green);box-shadow:0 0 8px rgba(34,197,94,.5)}
+.ws-dot.err{background:var(--red)}
+
+/* ── SCREEN 1: LANG ── */
+#screen-lang{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:32px;padding:32px 28px;
+}
+.lang-headline{font-size:22px;font-weight:700;color:var(--text);text-align:center;line-height:1.4}
+.lang-headline span{color:var(--accent)}
+.lang-sub{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+.lang-btns{display:flex;gap:14px;width:100%}
+.lang-btn{
+  flex:1;padding:18px 12px;border-radius:20px;
+  border:1.5px solid rgba(255,255,255,0.08);
+  background:var(--card2);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  transition:all .25s;color:var(--text);
+}
+.lang-btn:hover{border-color:rgba(255,255,255,0.2);background:#1e2530}
+.lang-btn.selected{border-color:var(--green);background:rgba(34,197,94,0.08)}
+.lang-flag{font-size:32px}
+.lang-label{font-size:14px;font-weight:600}
+.lang-sub2{font-size:11px;color:var(--muted)}
+.start-call-btn{
+  width:100%;padding:16px;border-radius:18px;
+  background:var(--green);border:none;
+  color:#000;font-size:16px;font-weight:700;
+  font-family:'Tajawal',sans-serif;cursor:pointer;
+  opacity:.3;transition:all .25s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.start-call-btn.ready{opacity:1}
+.start-call-btn:active{transform:scale(.97)}
+
+/* ── SCREEN 2: INCOMING ── */
+#screen-incoming{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;
+  padding:48px 28px 56px;
+}
+.in-top{display:flex;flex-direction:column;align-items:center;gap:16px}
+.avatar-wrap{position:relative;width:170px;height:170px;display:flex;align-items:center;justify-content:center}
+.avatar{
+  width:112px;height:112px;border-radius:50%;
+  background:linear-gradient(135deg,#1a2535,#0d1117);
+  border:2px solid rgba(34,197,94,0.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:48px;z-index:1;position:relative;
+  box-shadow:0 0 50px rgba(34,197,94,0.12),0 24px 48px rgba(0,0,0,0.7);
+}
+.ring{
+  position:absolute;border-radius:50%;
+  border:1px solid rgba(34,197,94,0.15);
+  animation:rout 2.6s infinite ease-out;
+}
+.ring:nth-child(1){width:120px;height:120px;animation-delay:0s}
+.ring:nth-child(2){width:144px;height:144px;animation-delay:.8s}
+.ring:nth-child(3){width:170px;height:170px;animation-delay:1.6s}
+@keyframes rout{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.04)}}
+.in-name{font-size:30px;font-weight:700;color:var(--text)}
+.in-role{font-size:13px;color:var(--muted)}
+.in-calling{font-size:13px;color:var(--green);display:flex;align-items:center;gap:7px}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pd 1.3s infinite}
+@keyframes pd{0%,100%{opacity:1}50%{opacity:.15}}
+.ans-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ans-btn{
+  width:72px;height:72px;border-radius:50%;
+  background:var(--green);border:none;font-size:28px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  animation:ap 1.6s infinite;
+  box-shadow:0 8px 24px rgba(34,197,94,0.35);
+}
+@keyframes ap{
+  0%{box-shadow:0 0 0 0 rgba(34,197,94,.5),0 8px 24px rgba(34,197,94,.35)}
+  70%{box-shadow:0 0 0 26px rgba(34,197,94,0),0 8px 24px rgba(34,197,94,.35)}
+  100%{box-shadow:0 0 0 0 rgba(34,197,94,0),0 8px 24px rgba(34,197,94,.35)}
+}
+.ans-lbl{font-size:12px;color:var(--green);font-weight:600}
+
+/* ── SCREEN 3: ACTIVE CALL ── */
+#screen-call{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.call-header{
+  flex-shrink:0;display:flex;flex-direction:column;
+  align-items:center;gap:6px;padding:20px 20px 14px;
+}
+.call-av{
+  width:68px;height:68px;border-radius:50%;
+  background:linear-gradient(135deg,#1a2535,#0d1117);
+  border:2px solid rgba(34,197,94,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:30px;position:relative;transition:all .4s;
+}
+.call-av.spk{border-color:rgba(34,197,94,.7);box-shadow:0 0 32px rgba(34,197,94,.28)}
+.call-av.spk::after{
+  content:'';position:absolute;inset:-8px;border-radius:50%;
+  border:1.5px solid var(--green);opacity:0;animation:sr 1.1s infinite;
+}
+@keyframes sr{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
+.call-name{font-size:17px;font-weight:700;color:var(--text)}
+.call-st{font-size:12px;font-weight:600;transition:color .3s}
+.call-timer{font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:2px}
+
+/* messages */
+.msgs-wrap{
+  flex:1;overflow-y:auto;padding:8px 16px;
+  display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;
+}
+.msgs-wrap::-webkit-scrollbar{width:3px}
+.msgs-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.msg{display:flex;flex-direction:column;gap:3px;animation:bpop .22s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-items:flex-end}.msg.bot{align-items:flex-start}
+.msg-label{font-size:10px;color:var(--muted);padding:0 4px}
+.msg-bubble{max-width:88%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.65;color:var(--text)}
+.msg.user .msg-bubble{background:rgba(34,197,94,0.09);border:1px solid rgba(34,197,94,.2);border-bottom-left-radius:4px;text-align:right}
+.msg.bot  .msg-bubble{background:var(--card2);border:1px solid var(--border);border-bottom-right-radius:4px}
+.msg.sys  .msg-bubble{background:rgba(96,165,250,0.07);border:1px solid rgba(96,165,250,.15);border-radius:12px;color:var(--blue);font-size:12px;text-align:center;max-width:100%}
+.msg.err  .msg-bubble{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#f87171;border-radius:12px;font-size:12px;text-align:center;max-width:100%}
+.think-dots{display:flex;gap:5px;align-items:center;padding:4px 0}
+.td{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tdp 1.2s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes tdp{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
+
+/* live bar */
+.live-bar{
+  flex-shrink:0;min-height:54px;padding:10px 16px;
+  background:rgba(34,197,94,0.03);border-top:1px solid rgba(34,197,94,0.08);
+  display:flex;align-items:center;gap:10px;
+}
+.live-waves{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.lw{width:3px;border-radius:2px;background:var(--green);opacity:.2;height:4px;transition:height .09s,opacity .09s}
+.lw.on{opacity:.88}
+.live-text{flex:1;font-size:13px;color:rgba(34,197,94,0.85);font-style:italic;direction:rtl;text-align:right;line-height:1.4}
+.live-text.hint{color:var(--muted);font-style:normal;font-size:12px}
+.live-text.en{direction:ltr;text-align:left}
+
+/* footer */
+.call-footer{
+  flex-shrink:0;padding:14px 20px 22px;
+  display:flex;justify-content:center;align-items:center;
+  gap:32px;border-top:1px solid var(--border);
+}
+.ctrl{width:52px;height:52px;border-radius:50%;background:var(--card2);border:1px solid var(--border);color:var(--muted);font-size:20px;display:flex;align-items:center;justify-content:center}
+.end-btn{
+  width:64px;height:64px;border-radius:50%;background:var(--red);border:none;color:#fff;
+  font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 24px rgba(239,68,68,.35);transition:all .15s;
+}
+.end-btn:hover{opacity:.88}.end-btn:active{transform:scale(.92)}
+
+/* ── SCREEN 4: ENDED ── */
+#screen-ended{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:16px;animation:fi .35s ease;padding:32px;
+}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.ended-icon{font-size:56px}
+#screen-ended h2{font-size:22px;color:var(--text);font-weight:700}
+#screen-ended p{font-size:14px;color:var(--muted)}
+.recall-btn{
+  margin-top:8px;background:var(--green);border:none;border-radius:16px;
+  color:#000;font-size:15px;font-weight:700;font-family:'Tajawal',sans-serif;
+  padding:14px 32px;cursor:pointer;transition:all .2s;
+}
+.recall-btn:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch">
+    <div class="notch-cam"></div>
+    <div class="notch-mic"></div>
+  </div>
+  <div class="ws-dot" id="ws-dot"></div>
+
+  <!-- ① LANG PICKER -->
+  <div id="screen-lang">
+    <div>
+      <div class="lang-headline">اختار لغة المكالمة<br/>مع <span>ميار</span> 👩‍💻</div>
+      <div class="lang-sub">ميار هترد بنفس لغتك أوتوماتيك</div>
+    </div>
+    <div class="lang-btns">
+      <button class="lang-btn" data-lang="ar" onclick="pickLang('ar',this)">
+        <div class="lang-flag">🇸🇦</div>
+        <div class="lang-label">العربية</div>
+        <div class="lang-sub2">Arabic</div>
+      </button>
+      <button class="lang-btn" data-lang="en" onclick="pickLang('en',this)">
+        <div class="lang-flag">🇬🇧</div>
+        <div class="lang-label">English</div>
+        <div class="lang-sub2">إنجليزي</div>
+      </button>
+    </div>
+    <button class="start-call-btn" id="start-call-btn" onclick="goIncoming()" disabled>
+      <span>📞</span><span id="start-lbl">اختار لغة الأول</span>
+    </button>
+  </div>
+
+  <!-- ② INCOMING -->
+  <div id="screen-incoming" class="hidden">
+    <div class="in-top">
+      <div class="avatar-wrap">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <div class="avatar">👩‍💻</div>
+      </div>
+      <div class="in-name">ميار</div>
+      <div class="in-role">AI Instructor · ML Engineer</div>
+      <div class="in-calling"><div class="pdot"></div><span id="calling-txt">بتتصل بيك...</span></div>
+    </div>
+    <div class="ans-wrap">
+      <button class="ans-btn" onclick="answer()">📞</button>
+      <div class="ans-lbl" id="ans-lbl">اضغط عشان ترد</div>
+    </div>
+  </div>
+
+  <!-- ③ ACTIVE CALL -->
+  <div id="screen-call" class="hidden">
+    <div class="call-header">
+      <div class="call-av" id="call-av">👩‍💻</div>
+      <div class="call-name">ميار</div>
+      <div class="call-st" id="call-st" style="color:var(--green)">🟢 بتسمعك...</div>
+      <div class="call-timer" id="timer">00:00</div>
+    </div>
+
+    <div class="msgs-wrap" id="msgs"></div>
+
+    <div class="live-bar">
+      <div class="live-waves">
+        <div class="lw" id="lw1"></div><div class="lw" id="lw2"></div>
+        <div class="lw" id="lw3"></div><div class="lw" id="lw4"></div>
+        <div class="lw" id="lw5"></div>
+      </div>
+      <div class="live-text hint" id="live-txt">تكلم بحرية...</div>
+    </div>
+
+    <div class="call-footer">
+      <div class="ctrl">🔇</div>
+      <button class="end-btn" onclick="manualEndCall()">📵</button>
+      <div class="ctrl">🔊</div>
+    </div>
+  </div>
+
+  <!-- ④ ENDED -->
+  <div id="screen-ended" class="hidden">
+    <div class="ended-icon">📵</div>
+    <h2>انتهت المكالمة</h2>
+    <p id="ended-dur">مدة المكالمة 00:00</p>
+    <button class="recall-btn" onclick="recall()">🔄 اتصل تاني</button>
+  </div>
+</div>
+
+<script>
+const WS_URL = `ws://${location.hostname}:8001`;
+let ws           = null;
+let selectedLang = null;
+let timerSecs    = 0;
+let timerInt     = null;
+let waveInt      = null;
+
+// ── screens ──────────────────────────────────────────
+function showScreen(id) {
+  ["screen-lang","screen-incoming","screen-call","screen-ended"].forEach(s =>
+    document.getElementById(s).classList.toggle("hidden", s !== id)
+  );
+}
+
+// ── lang picker ───────────────────────────────────────
+function pickLang(lang, btn) {
+  selectedLang = lang;
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  const sb = document.getElementById("start-call-btn");
+  sb.disabled = false;
+  sb.classList.add("ready");
+  document.getElementById("start-lbl").textContent = lang === "ar" ? "ابدأ المكالمة" : "Start Call";
+  wsSend({ command: "set_language", language: lang });
+}
+
+// ── flow ──────────────────────────────────────────────
+function goIncoming() {
+  if (!selectedLang) return;
+  showScreen("screen-incoming");
+  if (selectedLang === "en") {
+    document.getElementById("calling-txt").textContent = "Calling you...";
+    document.getElementById("ans-lbl").textContent     = "Tap to answer";
+  }
+  // auto-answer after 2.5s (feel like a real incoming call)
+  setTimeout(answer, 2500);
+}
+
+function answer() {
+  showScreen("screen-call");
+  startTimer();
+  setCallStatus("thinking");
+  showThinking();
+  wsSend({ command: "start_call", language: selectedLang });
+}
+
+// ── timer ─────────────────────────────────────────────
+function startTimer() {
+  timerSecs = 0;
+  clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    timerSecs++;
+    document.getElementById("timer").textContent = fmtTime(timerSecs);
+  }, 1000);
+}
+function stopTimer() { clearInterval(timerInt); }
+function fmtTime(s) {
+  return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+}
+
+// ── call status ───────────────────────────────────────
+const STATUS_MAP = {
+  thinking: { color:"var(--purple)", ar:"⏳ بتفكر...",    en:"⏳ Thinking..." },
+  speaking: { color:"var(--green)",  ar:"🟢 بتتكلم...",   en:"🟢 Speaking..." },
+  idle:     { color:"var(--green)",  ar:"🟢 بتسمعك...",   en:"🟢 Listening..." },
+  goodbye:  { color:"var(--blue)",   ar:"👋 هنقفل...",    en:"👋 Wrapping up..." },
+};
+function setCallStatus(st) {
+  const cfg = STATUS_MAP[st] || STATUS_MAP.idle;
+  const el  = document.getElementById("call-st");
+  el.style.color = cfg.color;
+  el.textContent = selectedLang === "en" ? cfg.en : cfg.ar;
+  document.getElementById("call-av").classList.toggle("spk", st === "speaking");
+
+  const live = document.getElementById("live-txt");
+  const isEn = selectedLang === "en";
+  if (st === "thinking") {
+    stopWaves();
+    live.className = "live-text hint" + (isEn?" en":"");
+    live.textContent = isEn ? "Mayar is thinking..." : "ميار بتفكر...";
+  } else if (st === "speaking") {
+    live.className = "live-text hint" + (isEn?" en":"");
+    live.textContent = isEn ? "Mayar is speaking..." : "ميار بتتكلم...";
+  } else if (st === "goodbye") {
+    stopWaves();
+    live.className = "live-text hint" + (isEn?" en":"");
+    live.textContent = isEn ? "Wrapping up..." : "هنقفل...";
+  } else {
+    stopWaves();
+    live.className = "live-text hint" + (isEn?" en":"");
+    live.textContent = isEn ? "Speak freely..." : "تكلم بحرية...";
+  }
+}
+
+// ── waves ─────────────────────────────────────────────
+const BASE_H = [5,10,18,10,5];
+function startWaves() {
+  clearInterval(waveInt);
+  waveInt = setInterval(() => {
+    [1,2,3,4,5].forEach(i => {
+      const lw = document.getElementById("lw"+i);
+      lw.style.height = (BASE_H[i-1]+Math.floor(Math.random()*16))+"px";
+      lw.classList.add("on");
+    });
+  }, 110);
+}
+function stopWaves() {
+  clearInterval(waveInt);
+  [1,2,3,4,5].forEach(i => {
+    const lw = document.getElementById("lw"+i);
+    lw.style.height = "4px";
+    lw.classList.remove("on");
+  });
+}
+
+// ── messages ──────────────────────────────────────────
+function escHtml(t){
+  return (t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function isEnglishText(t){
+  return /[a-zA-Z]/.test(t) && !/[\u0600-\u06FF]/.test((t||"").slice(0,12));
+}
+
+function addMsg(role, text) {
+  document.getElementById("think-bub")?.remove();
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + role;
+  const en = isEnglishText(text);
+
+  if (role === "user") {
+    wrap.innerHTML = `
+      <div class="msg-label">${selectedLang==="en"?"You":"أنت"}</div>
+      <div class="msg-bubble"${en?' style="text-align:left;direction:ltr"':''}>${escHtml(text)}</div>`;
+  } else if (role === "bot") {
+    wrap.innerHTML = `
+      <div class="msg-label">ميار</div>
+      <div class="msg-bubble"${en?' style="direction:ltr"':''}>${escHtml(text)}</div>`;
+  } else {
+    wrap.innerHTML = `<div class="msg-bubble">${escHtml(text)}</div>`;
+  }
+
+  const msgs = document.getElementById("msgs");
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showThinking() {
+  document.getElementById("think-bub")?.remove();
+  const msgs = document.getElementById("msgs");
+  const div  = document.createElement("div");
+  div.className = "msg bot"; div.id = "think-bub";
+  div.innerHTML = `<div class="msg-label">ميار</div>
+    <div class="msg-bubble"><div class="think-dots">
+      <div class="td"></div><div class="td"></div><div class="td"></div>
+    </div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ── end call ──────────────────────────────────────────
+function manualEndCall() { wsSend({ command: "end_call" }); }
+
+function doEndCall() {
+  stopTimer();
+  stopWaves();
+  const isEn = selectedLang === "en";
+  document.getElementById("ended-dur").textContent =
+    (isEn ? "Duration " : "مدة المكالمة ") + fmtTime(timerSecs);
+  document.querySelector("#screen-ended h2").textContent =
+    isEn ? "Call Ended" : "انتهت المكالمة";
+  document.querySelector(".recall-btn").textContent =
+    isEn ? "🔄 Call again" : "🔄 اتصل تاني";
+  showScreen("screen-ended");
+}
+
+function recall() {
+  selectedLang = null;
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("selected"));
+  const sb = document.getElementById("start-call-btn");
+  sb.disabled = true; sb.classList.remove("ready");
+  document.getElementById("start-lbl").textContent = "اختار لغة الأول";
+  document.getElementById("msgs").innerHTML = "";
+  document.getElementById("timer").textContent = "00:00";
+  showScreen("screen-lang");
+}
+
+// ── WebSocket ─────────────────────────────────────────
+function wsSend(payload) {
+  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(payload));
+}
+
+function connect() {
+  ws = new WebSocket(WS_URL);
+  ws.onopen  = () => document.getElementById("ws-dot").className = "ws-dot ok";
+  ws.onclose = () => {
+    document.getElementById("ws-dot").className = "ws-dot err";
+    setTimeout(connect, 2500);
+  };
+  ws.onerror = () => document.getElementById("ws-dot").className = "ws-dot err";
+  ws.onmessage = (e) => handleEvent(JSON.parse(e.data));
+}
+
+// ── event handler ─────────────────────────────────────
+function handleEvent({ event, text }) {
+  switch (event) {
+
+    case "call_ended":
+      doEndCall();
+      break;
+
+    case "status": {
+      const t = (text||"").toLowerCase();
+      if      (t.includes("thinking")||t.includes("بتفكر"))  setCallStatus("thinking");
+      else if (t.includes("speaking")||t.includes("بتتكلم")) setCallStatus("speaking");
+      else if (t.includes("goodbye") ||t.includes("هنقفل"))  setCallStatus("goodbye");
+      else                                                    setCallStatus("idle");
+      break;
+    }
+
+    // legacy safety
+    case "thinking":      setCallStatus("thinking"); showThinking(); break;
+    case "speaking_start":setCallStatus("speaking"); break;
+    case "speaking_end":  stopWaves(); setCallStatus("idle"); break;
+    case "listening":     setCallStatus("idle"); break;
+    case "interrupted":   document.getElementById("think-bub")?.remove(); setCallStatus("idle"); break;
+
+    // ── chat messages ──
+    case "user_message":
+      addMsg("user", text);
+      setCallStatus("thinking");
+      showThinking();
+      break;
+
+    case "assistant_message":
+      document.getElementById("think-bub")?.remove();
+      addMsg("bot", text);           // ← Mayar's reply appears here
+      setCallStatus("speaking");
+      startWaves();
+      break;
+
+    case "assistant_done":
+      stopWaves();
+      setCallStatus("idle");
+      break;
+
+    case "history_cleared":
+      document.getElementById("msgs").innerHTML = "";
+      break;
+  }
+}
+
+connect();
+</script>
+</body>
+</html>
